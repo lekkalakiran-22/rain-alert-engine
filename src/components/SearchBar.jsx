@@ -1,26 +1,11 @@
-import { motion } from "framer-motion";
-function SearchBar({ city, setCity, getWeather }) {
+function SearchBar({ city, setCity, getWeather, loading, onLocation }) {
   return (
-    <div className="search-box">
-      <input
-        type="text"
-        placeholder="Enter city name..."
-        value={city}
-        onChange={(e) => setCity(e.target.value)}
-      />
-      <motion.button
-  whileHover={{
-    scale: 1.05
-  }}
-  whileTap={{
-    scale: 0.95
-  }}
-  onClick={getWeather}
->
-  Check Forecast
-</motion.button>
-    </div>
+    <form className="search-box" onSubmit={(event) => { event.preventDefault(); getWeather(); }}>
+      <label className="sr-only" htmlFor="city-search">Search city</label>
+      <input id="city-search" type="search" placeholder="Enter a city name…" value={city} onChange={(event) => setCity(event.target.value)} autoComplete="off" />
+      <button type="submit" disabled={loading || !city.trim()}>{loading ? "Loading…" : "Check forecast"}</button>
+      <button type="button" className="location-button" onClick={onLocation} disabled={loading}>◎ Use my location</button>
+    </form>
   );
 }
-
 export default SearchBar;
