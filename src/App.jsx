@@ -7,8 +7,11 @@ import Footer from "./footer";
 import { motion } from "framer-motion";
 
 const getWeatherErrorMessage = (status) => {
+  if (status === 400) {
+    return "Please enter a valid city name.";
+  }
   if (status === 401) {
-    return "Invalid or missing OpenWeather API key. Please check your configuration.";
+    return "Weather API authentication failed on the server.";
   }
   if (status === 404) {
     return "City not found. Please check the city name and try again.";
@@ -30,10 +33,17 @@ async function parseWeatherResponse(response) {
     data = null;
   }
 
-  const code = Number(data?.cod ?? response.status);
-  if (!response.ok || (Number.isFinite(code) && code !== 200)) {
-    const status = !response.ok ? response.status : code;
-    const error = new Error(getWeatherErrorMessage(status));
+  if (!response.ok) {
+    const message =
+      (typeof data?.error === "string" && data.error) ||
+      getWeatherErrorMessage(response.status);
+    const error = new Error(message);
+    error.isApiError = true;
+    throw error;
+  }
+
+  if (!data || typeof data !== "object") {
+    const error = new Error("Unexpected response from the weather service.");
     error.isApiError = true;
     throw error;
   }
@@ -47,9 +57,6 @@ function App() {
   const [forecast, setForecast] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const rawApiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
-  const API_KEY = typeof rawApiKey === "string" ? rawApiKey.trim() : "";
-
   const getWeather = async () => {
     if (loading) return;
 
@@ -59,28 +66,18 @@ function App() {
       return;
     }
 
-    if (!API_KEY || API_KEY === "undefined") {
-      alert("Invalid or missing OpenWeather API key. Please check your configuration.");
-      return;
-    }
-
     setLoading(true);
 
     try {
       const encodedCity = encodeURIComponent(trimmedCity);
-      const encodedKey = encodeURIComponent(API_KEY);
 
-      const currentRes = await fetch(
-        `https://api.openweathermap.org/data/2.5/weather?q=${encodedCity}&appid=${encodedKey}&units=metric`
-      );
+      const currentRes = await fetch(`/api/weather?city=${encodedCity}`);
       const currentData = await parseWeatherResponse(currentRes);
 
-      const forecastRes = await fetch(
-        `https://api.openweathermap.org/data/2.5/forecast?q=${encodedCity}&appid=${encodedKey}&units=metric`
-      );
+      const forecastRes = await fetch(`/api/forecast?city=${encodedCity}`);
       const forecastData = await parseWeatherResponse(forecastRes);
 
-      if (!Array.isArray(forecastData?.list)) {
+      if (!Array.isArray(forecastData.list)) {
         const error = new Error("Unexpected forecast response from weather service.");
         error.isApiError = true;
         throw error;
