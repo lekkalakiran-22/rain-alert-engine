@@ -12,7 +12,7 @@ function App() {
   const [forecast, setForecast] = useState([]);
   const[loading, setLoading]=useState(false);
 
- const API_KEY = import.meta.env.VITE_API_KEY;
+ const API_KEY = import.meta.env.VITE_OPENWEATHER_API_KEY;
   const getWeather = async () => {
     if (city.trim()==="") {
       SetError("please Enter a city");
