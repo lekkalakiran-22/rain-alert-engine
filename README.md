@@ -12,9 +12,10 @@ A responsive React weather dashboard that shows current conditions, rain probabi
 - Celsius/Fahrenheit toggle saved in local storage
 - Ten-minute per-city weather cache to reduce repeat API requests
 - Responsive layout and accessible status/error announcements
+- Vercel serverless API proxy keeps the OpenWeather key on the server
 
 ## Tech stack
-React 19, Vite, CSS3, Framer Motion, React Icons, OpenWeather API, Vercel.
+React 19, Vite, CSS3, Framer Motion, React Icons, OpenWeather API, Vercel Serverless Functions.
 
 ## Run locally
 1. Clone the repository and enter the project:
@@ -26,23 +27,25 @@ React 19, Vite, CSS3, Framer Motion, React Icons, OpenWeather API, Vercel.
    ```bash
    npm install
    ```
-3. Copy `.env.example` to `.env` and add your own OpenWeather API key:
-   ```env
-   VITE_OPENWEATHER_API_KEY=your_openweather_api_key_here
-   ```
-4. Start the development server:
+3. Create a local `.env` file using `.env.example` as a template, and set `OPENWEATHER_API_KEY`. Use `vercel dev` to run the Vercel API function locally.
+4. For local development with the API proxy, run:
    ```bash
-   npm run dev
+   vercel dev
    ```
 5. Create a production build:
    ```bash
    npm run build
    ```
 
+## Deploy on Vercel
+- Import this GitHub repository into Vercel.
+- Add `OPENWEATHER_API_KEY` under Project Settings → Environment Variables for Preview and Production (and Development if needed).
+- Deploy the branch. The API proxy lives at `/api/weather`.
+
 ## Screenshot
 _Add a current app screenshot here._
 
 ## Future improvements
-- Serverless API proxy so the API key is not shipped to the browser
 - Hour-by-hour rain timeline and optional notification subscriptions
 - Automated tests for API errors and forecast aggregation
+- Optional weather alerts by saved city
