@@ -1,16 +1,48 @@
-# React + Vite
+# Rain Alert Engine
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive React weather dashboard that shows current conditions, rain probability, and a 5-day forecast for a searched city or your current location.
 
-Currently, two official plugins are available:
+**Live demo:** https://rain-alert-engine.vercel.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
+- Current weather, feels-like temperature, humidity, wind, sunrise and sunset
+- Five-day forecast aggregated from OpenWeather API 3-hour forecast data
+- Rain probability alert banner
+- City search, browser geolocation, and recent city shortcuts
+- Celsius/Fahrenheit toggle saved in local storage
+- Ten-minute per-city weather cache to reduce repeat API requests
+- Responsive layout and accessible status/error announcements
 
-## React Compiler
+## Tech stack
+React 19, Vite, CSS3, Framer Motion, React Icons, OpenWeather API, Vercel.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
+1. Clone the repository and enter the project:
+   ```bash
+   git clone https://github.com/lekkalakiran-22/rain-alert-engine.git
+   cd rain-alert-engine
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Copy `.env.example` to `.env` and add your own OpenWeather API key:
+   ```env
+   VITE_OPENWEATHER_API_KEY=your_openweather_api_key_here
+   ```
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
+5. Create a production build:
+   ```bash
+   npm run build
+   ```
 
-## Expanding the ESLint configuration
+## Screenshot
+_Add a current app screenshot here._
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Future improvements
+- Serverless API proxy so the API key is not shipped to the browser
+- Hour-by-hour rain timeline and optional notification subscriptions
+- Automated tests for API errors and forecast aggregation
