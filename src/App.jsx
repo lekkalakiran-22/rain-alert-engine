@@ -20,13 +20,10 @@ async function fetchWeather(city, units = "metric") {
     } catch { localStorage.removeItem(key); }
   }
 
-  const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY || import.meta.env.VITE_API_KEY;
-  if (!apiKey) throw new Error("Weather API key is missing. Add VITE_OPENWEATHER_API_KEY to your .env file.");
-
-  const params = new URLSearchParams({ q: city, appid: apiKey, units });
+  const params = new URLSearchParams({ city, units });
   const [currentRes, forecastRes] = await Promise.all([
-    fetch(`https://api.openweathermap.org/data/2.5/weather?${params}`),
-    fetch(`https://api.openweathermap.org/data/2.5/forecast?${params}`),
+    fetch(`/api/weather?kind=current&${params}`),
+    fetch(`/api/weather?kind=forecast&${params}`),
   ]);
   const current = await currentRes.json();
   const forecast = await forecastRes.json();
@@ -113,12 +110,10 @@ function App() {
     setLoading(true);
     navigator.geolocation.getCurrentPosition(async ({ coords }) => {
       try {
-        const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY || import.meta.env.VITE_API_KEY;
-        if (!apiKey) throw new Error("Weather API key is missing. Configure VITE_OPENWEATHER_API_KEY.");
-        const params = new URLSearchParams({ lat: coords.latitude, lon: coords.longitude, appid: apiKey, units });
+        const params = new URLSearchParams({ lat: coords.latitude, lon: coords.longitude, units });
         const [currentRes, forecastRes] = await Promise.all([
-          fetch(`https://api.openweathermap.org/data/2.5/weather?${params}`),
-          fetch(`https://api.openweathermap.org/data/2.5/forecast?${params}`),
+          fetch(`/api/weather?kind=current&${params}`),
+          fetch(`/api/weather?kind=forecast&${params}`),
         ]);
         if (!currentRes.ok || !forecastRes.ok) throw new Error("Couldn't retrieve weather for your location.");
         const current = await currentRes.json();
